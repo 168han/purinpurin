@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>布丁狗的健康減肥日記 | Purin Weight Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+            background-color: #FFFDF0;
+            color: #5D4037;
+            user-select: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFFDF0; }
+        ::-webkit-scrollbar-thumb { background: #FCDD81; border-radius: 99px; border: 2px solid #5D4037; }
+
+        .retro-border { border: 4px solid #5D4037; box-shadow: 4px 4px 0px #5D4037; }
+        .retro-btn { background-color: #FCDD81; border: 3px solid #5D4037; box-shadow: 0px 4px 0px #5D4037; transition: all 0.1s ease; }
+        .retro-btn:active { transform: translateY(4px); box-shadow: 0px 0px 0px #5D4037; }
+        .retro-btn-pink { background-color: #FFC5C5; border: 3px solid #5D4037; box-shadow: 0px 4px 0px #5D4037; transition: all 0.1s ease; }
+        .retro-btn-pink:active { transform: translateY(4px); box-shadow: 0px 0px 0px #5D4037; }
+
+        /* Purin running animation */
+        @keyframes run-cycle {
+            0%   { transform: translateX(0px) scaleX(1); }
+            45%  { transform: translateX(220px) scaleX(1); }
+            50%  { transform: translateX(220px) scaleX(-1); }
+            95%  { transform: translateX(0px) scaleX(-1); }
+            100% { transform: translateX(0px) scaleX(1); }
+        }
+        @keyframes body-bob {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50%       { transform: translateY(-8px) rotate(3deg); }
+        }
+        @keyframes leg-front {
+            0%, 100% { transform: rotate(20deg); }
+            50%       { transform: rotate(-30deg); }
+        }
+        @keyframes leg-back {
+            0%, 100% { transform: rotate(-20deg); }
+            50%       { transform: rotate(30deg); }
+        }
+        @keyframes ear-flap {
+            0%, 100% { transform: rotate(-5deg); }
+            50%       { transform: rotate(10deg); }
+        }
+        @keyframes tail-wag {
+            0%, 100% { transform: rotate(10deg); }
+            50%       { transform: rotate(-20deg); }
+        }
+        @keyframes ground-dust {
+            0%   { opacity: 0; transform: scale(0.5); }
+            40%  { opacity: 0.7; }
+            100% { opacity: 0; transform: scale(1.8) translateX(10px); }
+        }
+        @keyframes sweat-drop {
+            0%   { opacity: 0; transform: translateY(-2px); }
+            30%  { opacity: 1; }
+            100% { opacity: 0; transform: translateY(8px); }
+        }
+
+        .purin-runner { animation: run-cycle 2.4s ease-in-out infinite; transform-origin: center bottom; }
+        .body-bob     { animation: body-bob 0.4s ease-in-out infinite; }
+        .leg-front    { transform-origin: 50% 10%; animation: leg-front 0.4s ease-in-out infinite; }
+        .leg-back     { transform-origin: 50% 10%; animation: leg-back 0.4s ease-in-out infinite; }
+        .ear-flap     { transform-origin: 50% 100%; animation: ear-flap 0.4s ease-in-out infinite; }
+        .tail-wag     { transform-origin: 10% 50%; animation: tail-wag 0.3s ease-in-out infinite; }
+        .dust1        { animation: ground-dust 0.6s ease-out infinite; }
+        .dust2        { animation: ground-dust 0.6s 0.2s ease-out infinite; }
+        .sweat        { animation: sweat-drop 1.2s ease-in infinite; }
+
+        @keyframes shake-maraca-l {
+            0%, 100% { transform: translate(0,0) rotate(0deg); }
+            50%       { transform: translate(-3px,-8px) rotate(-15deg); }
+        }
+        @keyframes shake-maraca-r {
+            0%, 100% { transform: translate(0,0) rotate(0deg); }
+            50%       { transform: translate(3px,-8px) rotate(15deg); }
+        }
+        .maraca-left  { animation: shake-maraca-l 0.25s infinite ease-in-out; transform-origin: bottom right; }
+        .maraca-right { animation: shake-maraca-r 0.25s infinite ease-in-out; transform-origin: bottom left; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .floating-pudding { animation: float 2s infinite ease-in-out; }
+        @keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
+        .waving { animation: wave 1.5s infinite ease-in-out; }
+
+        .screen-layer { position: relative; overflow: hidden; }
+        .screen-layer::after {
+            content: " ";
+            display: block;
+            position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,0.05) 50%), linear-gradient(90deg, rgba(255,0,0,0.03), rgba(0,255,0,0.01), rgba(0,0,255,0.03));
+            z-index: 10; background-size: 100% 4px, 3px 100%; pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 overflow-x-hidden">
+
+    <!-- SPLASH SCREEN -->
+    <div id="splashScreen" class="fixed inset-0 bg-[#FFFCE3] z-50 flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="relative max-w-sm w-full p-6 text-center flex flex-col items-center">
+
+            <div class="retro-border bg-[#FCDD81] rounded-3xl p-4 w-72 mb-6 relative">
+                <span class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-[#FFC5C5] text-xs px-3 py-1 retro-border rounded-full font-bold">TAMAGOTCHI OS</span>
+                <h1 class="text-2xl font-black tracking-wide mt-2 text-[#5D4037]">小腹婆減肥日記</h1>
+                <p class="text-sm font-semibold opacity-80 mt-1">Yahan 2.0 Edition 🐾</p>
+            </div>
+
+            <!-- Running Purin Scene -->
+            <div class="w-72 h-44 relative overflow-hidden mb-4 bg-[#FFF9DC] retro-border rounded-2xl">
+                <!-- Ground -->
+                <div class="absolute bottom-0 left-0 right-0 h-8 bg-[#EBD89B] border-t-4 border-[#5D4037]"></div>
+                <!-- Trees / decorations -->
+                <svg class="absolute bottom-8 right-4 w-10 h-14 opacity-80" viewBox="0 0 40 56">
+                    <rect x="17" y="35" width="6" height="20" fill="#7A4F1D" stroke="#5D4037" stroke-width="2"/>
+                    <ellipse cx="20" cy="25" rx="15" ry="20" fill="#7BC67E" stroke="#5D4037" stroke-width="2"/>
+                </svg>
+                <svg class="absolute bottom-8 right-20 w-7 h-10 opacity-60" viewBox="0 0 40 56">
+                    <rect x="17" y="35" width="6" height="20" fill="#7A4F1D" stroke="#5D4037" stroke-width="2"/>
+                    <ellipse cx="20" cy="25" rx="15" ry="20" fill="#7BC67E" stroke="#5D4037" stroke-width="2"/>
+                </svg>
+                <!-- Clouds -->
+                <svg class="absolute top-3 left-6 opacity-70" width="50" height="22" viewBox="0 0 50 22">
+                    <ellipse cx="25" cy="15" rx="22" ry="10" fill="white" stroke="#5D4037" stroke-width="2"/>
+                    <ellipse cx="18" cy="12" rx="12" ry="9" fill="white" stroke="#5D4037" stroke-width="2"/>
+                    <ellipse cx="33" cy="11" rx="10" ry="8" fill="white" stroke="#5D4037" stroke-width="2"/>
+                </svg>
+                <svg class="absolute top-5 right-10 opacity-50" width="36" height="16" viewBox="0 0 50 22">
+                    <ellipse cx="25" cy="15" rx="22" ry="10" fill="white" stroke="#5D4037" stroke-width="2"/>
+                    <ellipse cx="18" cy="12" rx="12" ry="9" fill="white" stroke="#5D4037" stroke-width="2"/>
+                </svg>
+
+                <!-- Purin Runner -->
+                <div class="purin-runner absolute bottom-8 left-4" style="width:72px; height:80px;">
+                    <svg class="body-bob" viewBox="0 0 80 90" width="72" height="82">
+                        <!-- Dust puffs -->
+                        <ellipse class="dust1" cx="10" cy="82" rx="7" ry="4" fill="#D4B896" opacity="0.7"/>
+                        <ellipse class="dust2" cx="22" cy="84" rx="5" ry="3" fill="#D4B896" opacity="0.6"/>
+
+                        <!-- Tail -->
+                        <g class="tail-wag">
+                            <path d="M 62 58 Q 74 50 72 40" fill="none" stroke="#FFEB60" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="72" cy="38" r="5" fill="#FFEB60" stroke="#5D4037" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- Back legs -->
+                        <g class="leg-back">
+                            <path d="M 50 65 Q 56 75 52 82" fill="none" stroke="#FFEB60" stroke-width="7" stroke-linecap="round"/>
+                            <ellipse cx="51" cy="83" rx="7" ry="4" fill="#FFEB60" stroke="#5D4037" stroke-width="2"/>
+                        </g>
+                        <g style="animation: leg-back 0.4s 0.1s ease-in-out infinite; transform-origin: 50% 10%;">
+                            <path d="M 44 67 Q 48 77 44 82" fill="none" stroke="#FFEB60" stroke-width="6" stroke-linecap="round"/>
+                            <ellipse cx="43" cy="83" rx="6" ry="3.5" fill="#FFEB60" stroke="#5D4037" stroke-width="2"/>
+                        </g>
+
+                        <!-- Body -->
+                        <ellipse cx="40" cy="55" rx="28" ry="22" fill="#FFEB60" stroke="#5D4037" stroke-width="4"/>
+
+                        <!-- Front legs -->
+                        <g class="leg-front">
+                            <path d="M 20 65 Q 14 75 18 82" fill="none" stroke="#FFEB60" stroke-width="7" stroke-linecap="round"/>
+                            <ellipse cx="19" cy="83" rx="7" ry="4" fill="#FFEB60" stroke="#5D4037" stroke-width="2"/>
+                        </g>
+                        <g style="animation: leg-front 0.4s 0.2s ease-in-out infinite; transform-origin: 50% 10%;">
+                            <path d="M 28 66 Q 24 76 27 82" fill="none" stroke="#FFEB60" stroke-width="6" stroke-linecap="round"/>
+                            <ellipse cx="27" cy="83" rx="6" ry="3.5" fill="#FFEB60" stroke="#5D4037" stroke-width="2"/>
+                        </g>
+
+                        <!-- Head -->
+                        <circle cx="22" cy="30" r="24" fill="#FFEB60" stroke="#5D4037" stroke-width="4"/>
+
+                        <!-- Ears (flappy) -->
+                        <g class="ear-flap">
+                            <ellipse cx="8" cy="20" rx="8" ry="10" fill="#FFEB60" stroke="#5D4037" stroke-width="3.5"/>
+                        </g>
+                        <ellipse cx="36" cy="14" rx="8" ry="10" fill="#FFEB60" stroke="#5D4037" stroke-width="3.5"/>
+
+                        <!-- Brown beret -->
+                        <path d="M 10 22 Q 22 10 36 18 Q 30 28 14 26 Z" fill="#503014" stroke="#5D4037" stroke-width="3"/>
+                        <circle cx="22" cy="13" r="3" fill="#503014" stroke="#5D4037" stroke-width="1.5"/>
+
+                        <!-- Running face - determined expression -->
+                        <ellipse cx="15" cy="30" rx="3" ry="4" fill="#5D4037"/>
+                        <ellipse cx="28" cy="30" rx="3" ry="4" fill="#5D4037"/>
+                        <!-- Determined mouth -->
+                        <path d="M 15 38 Q 22 36 28 38" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Nose -->
+                        <ellipse cx="22" cy="35" rx="3" ry="2" fill="#5D4037"/>
+                        <!-- Cheeks (red from running) -->
+                        <circle cx="10" cy="35" r="5" fill="#FF8B8B" opacity="0.7"/>
+                        <circle cx="34" cy="35" r="5" fill="#FF8B8B" opacity="0.7"/>
+
+                        <!-- Sweat drop -->
+                        <g class="sweat">
+                            <path d="M 38 16 Q 40 20 38 24 Q 36 20 38 16 Z" fill="#6EC6FF" stroke="#5D4037" stroke-width="1"/>
+                        </g>
+
+                        <!-- Headband -->
+                        <path d="M 3 24 Q 22 16 40 22" fill="none" stroke="#FFC5C5" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="w-64 h-6 retro-border bg-white rounded-full overflow-hidden p-1 relative mb-4">
+                <div id="splashProgress" class="h-full bg-[#FCDD81] rounded-full transition-all duration-100" style="width: 0%"></div>
+            </div>
+            <p class="text-sm font-bold animate-pulse text-[#7A4F1D]">布丁狗正在衝刺減肥路上... 🏃</p>
+            <button onclick="skipSplash()" class="mt-3 text-xs underline font-bold text-[#7A4F1D] opacity-70 hover:opacity-100">跳過動畫 ➜</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" class="hidden w-full max-w-md bg-[#FFFCE3] retro-border rounded-[2.5rem] p-4 sm:p-5 flex flex-col relative overflow-hidden">
+        <div class="absolute -top-3 -left-3 w-12 h-12 rounded-full bg-[#FFC5C5] opacity-40 blur-sm pointer-events-none"></div>
+        <div class="absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-[#FCDD81] opacity-40 blur-sm pointer-events-none"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-3 px-2">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-white rounded-full retro-border flex items-center justify-center p-1">
+                    <svg viewBox="0 0 100 100" class="w-full h-full waving">
+                        <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFEB60" stroke="#5D4037" stroke-width="6"/>
+                        <path d="M 40 25 C 40 10, 60 10, 60 25 Z" fill="#503014" stroke="#5D4037" stroke-width="6"/>
+                        <circle cx="38" cy="50" r="3" fill="#5D4037"/>
+                        <circle cx="62" cy="50" r="3" fill="#5D4037"/>
+                        <path d="M 47 56 Q 50 59 53 56" fill="none" stroke="#5D4037" stroke-width="3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-md font-extrabold leading-none text-[#5D4037]">
+                        小腹婆 <span class="text-xs text-red-500 font-black" id="levelBadge">Lv.0</span>
+                    </h2>
+                    <span class="text-[10px] bg-[#7A4F1D] text-white px-1.5 py-0.5 rounded font-bold uppercase">Yahan 2.0</span>
+                </div>
+            </div>
+            <div onclick="showPointsExplanation()" class="flex items-center gap-1.5 text-[#7A4F1D] text-lg cursor-pointer hover:scale-105 active:scale-95 transition-transform" title="什麼是健康金幣？">
+                <i class="fa-solid fa-star animate-spin text-yellow-500" style="animation-duration: 4s;"></i>
+                <span id="currentPoints" class="text-sm font-bold bg-[#FCDD81] px-2 py-0.5 rounded-full retro-border text-xs">0 ★</span>
+            </div>
+        </div>
+
+        <!-- Screen -->
+        <div class="screen-layer bg-white retro-border rounded-2xl p-3 flex-1 flex flex-col min-h-[480px] relative">
+
+            <!-- PAGE 1: DASHBOARD -->
+            <div id="pageDashboard" class="flex-1 flex flex-col space-y-3">
+
+                <!-- Profile Block -->
+                <div class="bg-[#FFFDF0] retro-border rounded-xl p-3 flex items-center gap-4 relative overflow-hidden">
+                    <div class="absolute top-1 right-2 text-xs opacity-40"><i class="fa-solid fa-paw"></i></div>
+                    <div class="relative group cursor-pointer">
+                        <input type="file" id="avatarUpload" class="hidden" accept="image/*" onchange="handleAvatarUpload(event)">
+                        <div onclick="document.getElementById('avatarUpload').click()" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full retro-border bg-yellow-100 overflow-hidden flex items-center justify-center relative hover:scale-105 transition-all">
+                            <img id="avatarImg" src="https://placehold.co/150x150/FCDD81/5D4037?text=布丁狗" alt="頭貼" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/40 text-white text-[9px] font-bold opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-center p-1">更換頭貼</div>
+                        </div>
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between space-y-1">
+                        <div class="flex items-center justify-between border-b border-dashed border-[#5D4037]/30 pb-0.5">
+                            <span class="text-xs font-bold text-[#7A4F1D]"><i class="fa-solid fa-ruler-vertical mr-1"></i> 身高 :</span>
+                            <span class="text-sm font-black text-[#5D4037]" id="displayHeight">165 cm</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-dashed border-[#5D4037]/30 pb-0.5">
+                            <span class="text-xs font-bold text-[#7A4F1D]"><i class="fa-solid fa-weight-scale mr-1"></i> 體重 :</span>
+                            <span class="text-sm font-black text-[#5D4037]" id="displayWeight">65.0 kg</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-[#7A4F1D]"><i class="fa-solid fa-percent mr-1"></i> 體脂 :</span>
+                            <span class="text-sm font-black text-[#5D4037]" id="displayBodyFat">28.0 %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="openInputWeightModal()" class="retro-btn py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-black text-sm text-[#5D4037]">
+                        <i class="fa-solid fa-pencil text-xs"></i> 輸入體重
+                    </button>
+                    <button onclick="openTargetWeightModal()" class="retro-btn-pink py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-black text-sm text-[#5D4037]">
+                        <i class="fa-solid fa-bullseye text-xs"></i> 目標體重
+                    </button>
+                </div>
+
+                <!-- Nutrition Tracker -->
+                <div class="bg-[#FFFDF0] retro-border rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black text-[#7A4F1D] flex items-center gap-1.5"><span>🍖</span> 布丁狗營養補給站</h4>
+                        <span class="text-[9px] bg-[#FFC5C5] text-[#5D4037] border border-[#5D4037] px-1.5 py-0.5 rounded-full font-black">今日分析</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center">
+                        <div class="bg-white rounded-lg p-1.5 retro-border flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-black text-[#5D4037]">🌾 碳水</span>
+                            <div id="puddingCarbTrack" class="flex gap-0.5 mt-1 text-sm">⚪ ⚪ ⚪</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-1.5 retro-border flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-black text-[#5D4037]">🍗 蛋白</span>
+                            <div id="puddingProteinTrack" class="flex gap-0.5 mt-1 text-sm">⚪ ⚪ ⚪</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-1.5 retro-border flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-black text-[#5D4037]">🥑 油脂</span>
+                            <div id="puddingFatTrack" class="flex gap-0.5 mt-1 text-sm">⚪ ⚪ ⚪</div>
+                        </div>
+                    </div>
+                    <div class="bg-[#FFFCE3] p-2 rounded-lg border-2 border-[#5D4037] text-[10px] font-semibold text-[#5D4037] relative">
+                        <div class="absolute -top-1.5 left-6 w-3 h-3 bg-[#FFFCE3] transform rotate-45 border-l-2 border-t-2 border-[#5D4037]"></div>
+                        <p id="nutrientRecommenderBubble" class="leading-relaxed text-red-700 font-bold">正在載入布丁狗的毒舌叮嚀... 🐾</p>
+                    </div>
+                </div>
+
+                <!-- Workout Stamp Book -->
+                <div class="bg-[#FFFDF0] retro-border rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black text-[#7A4F1D] flex items-center gap-1"><span>💪</span> 運動集章本 (10點換好康)</h4>
+                        <button onclick="addWorkoutStamp()" class="text-[10px] bg-[#FCDD81] border border-[#5D4037] px-2 py-0.5 rounded-md font-bold hover:scale-105 active:scale-95 transition-transform">+1章 🐾</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-black text-[#5D4037] shrink-0">想要的東西:</span>
+                        <input type="text" id="targetRewardInput" onchange="saveRewardItem(this.value)" placeholder="例：吃一頓燒肉 🥩" class="flex-1 px-2 py-0.5 text-[10px] font-semibold bg-white border border-[#5D4037] rounded-md focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 justify-items-center bg-white p-2 rounded-lg retro-border" id="stampContainer"></div>
+                    <button id="redeemBtn" onclick="redeemReward()" class="w-full py-1 bg-gray-200 text-gray-500 border border-gray-400 text-xs font-black rounded-lg cursor-not-allowed" disabled>
+                        🎁 兌換獎勵 (集滿 10 點解鎖)
+                    </button>
+                    <div class="border-t border-dashed border-[#5D4037]/30 pt-2 mt-1">
+                        <button onclick="toggleHistoryView()" class="w-full flex justify-between items-center text-[10px] font-black text-[#7A4F1D] hover:opacity-80">
+                            <span>📜 歷史兌換紀錄 (展開/縮合)</span>
+                            <span id="historyToggleIcon">▼</span>
+                        </button>
+                        <div id="historyContainer" class="hidden max-h-40 overflow-y-auto mt-1.5 space-y-1 pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div class="bg-[#FFFCE3] retro-border rounded-xl p-3 flex-1 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-xs font-black text-[#7A4F1D]"><i class="fa-solid fa-chart-line mr-1 text-[#FF8B8B]"></i> 減重進度追蹤</h3>
+                        <span id="targetDayDiff" class="text-[9px] bg-[#FFC5C5] text-[#5D4037] px-2 py-0.5 rounded-full font-bold">倒數 21 天</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <div class="bg-white/80 rounded-lg p-1.5 retro-border text-center">
+                            <p class="text-[9px] font-bold text-[#7A4F1D] leading-none mb-1">每周目標減重</p>
+                            <p class="text-sm font-black text-[#5D4037]"><span id="weeklyGoalVal">0.8</span> kg</p>
+                        </div>
+                        <div class="bg-white/80 rounded-lg p-1.5 retro-border text-center">
+                            <p class="text-[9px] font-bold text-[#7A4F1D] leading-none mb-1">目前已減去</p>
+                            <p class="text-sm font-black text-[#5D4037]"><span id="accumulatedLoss">1.2</span> kg</p>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs font-black">
+                            <span>目標達成率 :</span>
+                            <span class="text-[#7A4F1D]" id="completionRateText">60%</span>
+                        </div>
+                        <div class="w-full h-5 bg-white rounded-full retro-border overflow-hidden p-0.5 relative">
+                            <div id="completionProgressBar" class="h-full bg-gradient-to-r from-[#FFC5C5] to-[#FCDD81] rounded-full transition-all duration-500 flex items-center justify-end pr-2" style="width: 60%">
+                                <span class="text-[9px] font-black text-[#5D4037]">🍮</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: CHARTS -->
+            <div id="pageCharts" class="hidden flex-1 flex flex-col space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-black text-[#7A4F1D]"><i class="fa-solid fa-chart-area mr-1"></i> 體重與體脂變化曲線</h3>
+                    <div class="flex gap-1">
+                        <button onclick="setChartRange('day')" id="btnRangeDay" class="px-2 py-0.5 text-xs font-black retro-border rounded bg-[#FCDD81]">日</button>
+                        <button onclick="setChartRange('week')" id="btnRangeWeek" class="px-2 py-0.5 text-xs font-black retro-border rounded bg-white">周</button>
+                        <button onclick="setChartRange('month')" id="btnRangeMonth" class="px-2 py-0.5 text-xs font-black retro-border rounded bg-white">月</button>
+                    </div>
+                </div>
+                <div class="flex-1 min-h-[220px] bg-[#FFFDF0] retro-border rounded-xl p-2 relative flex items-center justify-center">
+                    <canvas id="weightHistoryChart" class="w-full h-full max-h-[240px]"></canvas>
+                </div>
+                <div class="bg-[#FFFCE3] retro-border rounded-xl p-3">
+                    <h4 class="text-xs font-black text-[#7A4F1D] mb-2"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 布丁狗小叮嚀</h4>
+                    <p id="insightText" class="text-xs font-semibold leading-relaxed">持續記錄是成功減肥的第一步唷！🐾</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="mt-4 flex items-center justify-between px-4">
+            <div class="flex flex-col items-center">
+                <button onclick="switchPage('dashboard')" id="navBtnDashboard" class="w-12 h-12 rounded-full border-4 border-[#5D4037] bg-[#FCDD81] flex items-center justify-center text-lg active:scale-90 transition-transform shadow-[0_4px_0_#5D4037]">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+                <span class="text-[10px] font-black mt-1 text-[#7A4F1D]">主畫面</span>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="w-16 h-8 bg-[#FFC5C5] rounded-full retro-border flex items-center justify-center text-xs font-black text-[#5D4037]">PURIN</div>
+            </div>
+            <div class="flex flex-col items-center">
+                <button onclick="switchPage('charts')" id="navBtnCharts" class="w-12 h-12 rounded-full border-4 border-[#5D4037] bg-white flex items-center justify-center text-lg active:scale-90 transition-transform shadow-[0_4px_0_#5D4037]">
+                    <i class="fa-solid fa-chart-line"></i>
+                </button>
+                <span class="text-[10px] font-black mt-1 text-[#7A4F1D]">數據表</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INPUT WEIGHT MODAL -->
+    <div id="inputWeightModal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+        <div class="bg-[#FFFCE3] retro-border rounded-3xl w-full max-w-sm p-5 relative">
+            <button onclick="closeInputWeightModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#FFC5C5] retro-border flex items-center justify-center font-bold text-sm text-[#5D4037]">✕</button>
+            <div class="flex items-center gap-2 mb-4"><span class="text-2xl">🍮</span><h3 class="text-lg font-black text-[#5D4037]">記錄今日數據</h3></div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-[#7A4F1D] mb-1">📅 日期 (自動帶入)</label>
+                    <input type="date" id="inputDate" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#7A4F1D] mb-1">⚖️ 體重 (kg)</label>
+                        <input type="number" id="inputWeight" step="0.1" placeholder="例如 65.0" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#7A4F1D] mb-1">⚡ 體脂 (%)</label>
+                        <input type="number" id="inputBodyFat" step="0.1" placeholder="例如 28.0" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                    </div>
+                </div>
+                <div class="border-t border-dashed border-[#5D4037]/30 pt-3">
+                    <p class="text-xs font-bold text-[#7A4F1D] mb-2"><i class="fa-solid fa-utensils mr-1"></i> 今日飲食與營養分析 (點擊輸入)</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="openMealInput('breakfast')" id="btnMealBreakfast" class="py-1.5 px-1 bg-white retro-border rounded-xl text-xs font-bold text-[#5D4037] hover:bg-[#FCDD81]">🌅 早餐</button>
+                        <button onclick="openMealInput('lunch')" id="btnMealLunch" class="py-1.5 px-1 bg-white retro-border rounded-xl text-xs font-bold text-[#5D4037] hover:bg-[#FCDD81]">☀️ 午餐</button>
+                        <button onclick="openMealInput('dinner')" id="btnMealDinner" class="py-1.5 px-1 bg-white retro-border rounded-xl text-xs font-bold text-[#5D4037] hover:bg-[#FCDD81]">🌙 晚餐</button>
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <button onclick="saveTodayData()" class="w-full py-3 retro-btn font-black rounded-xl text-sm text-[#5D4037] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> 儲存今日進度
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEAL SUBMODAL -->
+    <div id="mealModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#FFFCE3] retro-border rounded-2xl w-full max-w-xs p-4 relative">
+            <button onclick="closeMealModal()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#FFC5C5] retro-border flex items-center justify-center font-bold text-xs text-[#5D4037]">✕</button>
+            <h4 class="text-sm font-black text-[#5D4037] mb-3 flex items-center gap-1.5">
+                <span id="mealTitleEmoji">🌅</span> <span id="mealTitleName">早餐</span>內容
+            </h4>
+            <textarea id="mealInputArea" oninput="autoDetectNutrients(this.value)" rows="3" placeholder="今天吃了什麼好料？例如：水煮蛋、雞胸肉、小碗地瓜..." class="w-full p-2 bg-white rounded-xl retro-border text-xs font-semibold text-[#5D4037] focus:outline-none"></textarea>
+            <p class="text-[9px] text-[#7A4F1D] text-right mt-1 font-bold animate-pulse">🐾 布丁狗 AI 自動辨識中...✨</p>
+            <div class="mt-3 border-t border-dashed border-[#5D4037]/30 pt-2.5">
+                <p class="text-[11px] font-black text-[#7A4F1D] mb-1.5"><i class="fa-solid fa-tags mr-1"></i> 這餐包含了哪些營養？</p>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="toggleNutrientTag('carbs')" id="tagCarbs" class="py-1.5 px-1 rounded-lg retro-border text-[10px] font-black bg-white text-[#5D4037]">🌾 碳水</button>
+                    <button onclick="toggleNutrientTag('protein')" id="tagProtein" class="py-1.5 px-1 rounded-lg retro-border text-[10px] font-black bg-white text-[#5D4037]">🍗 蛋白</button>
+                    <button onclick="toggleNutrientTag('fats')" id="tagFats" class="py-1.5 px-1 rounded-lg retro-border text-[10px] font-black bg-white text-[#5D4037]">🥑 油脂</button>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button onclick="saveMealDetail()" class="px-4 py-1.5 retro-btn text-xs font-black rounded-lg">確認送出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARGET MODAL -->
+    <div id="targetWeightModal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4">
+        <div class="bg-[#FFFCE3] retro-border rounded-3xl w-full max-w-sm p-5 relative">
+            <button onclick="closeTargetWeightModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#FFC5C5] retro-border flex items-center justify-center font-bold text-sm text-[#5D4037]">✕</button>
+            <div class="flex items-center gap-2 mb-4"><span class="text-2xl">🎯</span><h3 class="text-lg font-black text-[#5D4037]">設定減重終極目標</h3></div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-[#7A4F1D] mb-1">📏 目前身高 (cm)</label>
+                    <input type="number" id="inputHeightVal" placeholder="如 165" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#7A4F1D] mb-1">🏁 目標體重 (kg)</label>
+                        <input type="number" id="inputTargetWeight" step="0.1" placeholder="如 55.0" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#7A4F1D] mb-1">📅 目標達成日期</label>
+                        <input type="date" id="inputTargetDate" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#7A4F1D] mb-1">📉 每周計畫瘦身 (kg)</label>
+                    <input type="number" id="inputWeeklyTarget" step="0.1" placeholder="如 0.5" class="w-full p-2 bg-white rounded-xl retro-border font-bold text-sm text-[#5D4037]">
+                </div>
+                <div class="pt-2">
+                    <button onclick="saveTargetSettings()" class="w-full py-3 retro-btn-pink font-black rounded-xl text-sm text-[#5D4037] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> 確認修改計畫
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WARNING MODAL -->
+    <div id="retroWarningModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#FFFCE3] retro-border rounded-2xl w-full max-w-xs p-5 relative text-center">
+            <span class="text-4xl block mb-2">⚠️</span>
+            <h4 class="text-md font-black text-[#5D4037] mb-2" id="warningTitle">提示訊息</h4>
+            <p class="text-xs font-bold text-[#7A4F1D] mb-4 leading-relaxed whitespace-pre-wrap" id="warningMessage">請填寫完整的項目喔！</p>
+            <button onclick="closeWarningModal()" class="px-6 py-2 retro-btn text-xs font-black rounded-lg">我知道了🐾</button>
+        </div>
+    </div>
+
+    <!-- WORKOUT MODAL -->
+    <div id="workoutModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#FFFCE3] retro-border rounded-2xl w-full max-w-xs p-4 relative text-center">
+            <button onclick="closeWorkoutModal()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#FFC5C5] retro-border flex items-center justify-center font-bold text-xs text-[#5D4037]">✕</button>
+            <span class="text-4xl block mb-1">🏃‍♂️</span>
+            <h4 class="text-sm font-black text-[#5D4037] mb-2">今天做了什麼運動？</h4>
+            <p class="text-[10px] text-[#7A4F1D] mb-3">記錄完運動，布丁狗就會幫你在集章卡蓋一個章唷！🐾</p>
+            <input type="text" id="workoutNameInput" placeholder="例如：慢跑 30 分鐘 / 重訓..." class="w-full p-2 mb-4 bg-white rounded-xl retro-border text-xs font-semibold text-[#5D4037] text-center focus:outline-none">
+            <button onclick="confirmWorkoutStamp()" class="w-full py-2 retro-btn text-xs font-black rounded-lg">確認蓋章！🐾</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="retroToast" class="hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-[#FFFDF0] retro-border px-6 py-3 rounded-2xl z-50 flex items-center gap-3 animate-bounce">
+        <span id="toastEmoji" class="text-xl">🌟</span>
+        <span id="toastMsg" class="font-black text-sm text-[#5D4037]">已成功儲存！</span>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playBeep(frequency = 523.25, type = 'sine', duration = 0.1) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+        function playSuccessSound() {
+            playBeep(523.25, 'triangle', 0.1);
+            setTimeout(() => playBeep(659.25, 'triangle', 0.1), 80);
+            setTimeout(() => playBeep(783.99, 'triangle', 0.15), 160);
+        }
+        function playClickSound() { playBeep(329.63, 'square', 0.05); }
+
+        function triggerWarning(msg, title = "提示訊息") {
+            document.getElementById("warningTitle").textContent = title;
+            document.getElementById("warningMessage").textContent = msg;
+            document.getElementById("retroWarningModal").classList.remove("hidden");
+            playBeep(220, 'sawtooth', 0.25);
+        }
+        function closeWarningModal() {
+            playClickSound();
+            document.getElementById("retroWarningModal").classList.add("hidden");
+        }
+
+        let state = {
+            height: 165,
+            initialWeight: 65.0,
+            targetWeight: 58.0,
+            targetDate: "2026-07-31",
+            weeklyTarget: 0.5,
+            points: 0,
+            avatarUrl: "",
+            stamps: 0,
+            stampsList: [],
+            redeemedHistory: [],
+            rewardItem: "",
+            weightHistory: [
+                { date: "2026-06-11", weight: 66.2, bodyFat: 29.5, meals: { breakfast: { text: "培根蛋餅+拿鐵", nutrients: { carbs: true, protein: true, fats: true } }, lunch: { text: "排骨便當", nutrients: { carbs: true, protein: true, fats: true } }, dinner: { text: "乾麵+貢丸湯", nutrients: { carbs: true, protein: true, fats: true } } } },
+                { date: "2026-06-12", weight: 65.8, bodyFat: 29.1, meals: { breakfast: { text: "無糖豆漿+地瓜", nutrients: { carbs: true, protein: true, fats: false } }, lunch: { text: "健康水煮餐", nutrients: { carbs: true, protein: true, fats: true } }, dinner: { text: "燙青菜+雞胸肉", nutrients: { carbs: false, protein: true, fats: false } } } },
+                { date: "2026-06-13", weight: 65.5, bodyFat: 28.7, meals: { breakfast: { text: "蘋果+低脂優格", nutrients: { carbs: true, protein: true, fats: false } }, lunch: { text: "壽司拼盤", nutrients: { carbs: true, protein: true, fats: false } }, dinner: { text: "豆腐海鮮湯", nutrients: { carbs: false, protein: true, fats: false } } } },
+                { date: "2026-06-14", weight: 65.2, bodyFat: 28.4, meals: { breakfast: { text: "御飯糰+黑咖啡", nutrients: { carbs: true, protein: false, fats: false } }, lunch: { text: "牛肉湯麵", nutrients: { carbs: true, protein: true, fats: true } }, dinner: { text: "番茄炒蛋", nutrients: { carbs: false, protein: true, fats: true } } } },
+                { date: "2026-06-15", weight: 65.0, bodyFat: 28.0, meals: { breakfast: { text: "茶葉蛋x2", nutrients: { carbs: false, protein: true, fats: false } }, lunch: { text: "低卡沙拉", nutrients: { carbs: true, protein: false, fats: false } }, dinner: { text: "麥當勞 麥香魚 薯條", nutrients: { carbs: true, protein: true, fats: true } } } }
+            ]
+        };
+
+        let currentEditingMealType = null;
+        let tempMeals = {
+            breakfast: { text: "", nutrients: { carbs: false, protein: false, fats: false } },
+            lunch: { text: "", nutrients: { carbs: false, protein: false, fats: false } },
+            dinner: { text: "", nutrients: { carbs: false, protein: false, fats: false } }
+        };
+        let currentEditingMealNutrients = { carbs: false, protein: false, fats: false };
+        let trendChart = null;
+        let currentChartRange = 'week';
+
+        function saveToStorage() { localStorage.setItem("purin_diet_tracker_state", JSON.stringify(state)); }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem("purin_diet_tracker_state");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.weightHistory && Array.isArray(parsed.weightHistory)) {
+                        parsed.weightHistory.forEach(entry => {
+                            if (entry.meals) {
+                                ['breakfast', 'lunch', 'dinner'].forEach(m => {
+                                    if (entry.meals[m] && typeof entry.meals[m] === 'string') {
+                                        const t = entry.meals[m];
+                                        entry.meals[m] = { text: t, nutrients: { carbs: t.includes("飯")||t.includes("麵")||t.includes("地瓜"), protein: t.includes("蛋")||t.includes("肉")||t.includes("魚"), fats: t.includes("油")||t.includes("炒")||t.includes("炸") } };
+                                    } else if (!entry.meals[m]) {
+                                        entry.meals[m] = { text: "", nutrients: { carbs: false, protein: false, fats: false } };
+                                    }
+                                });
+                            } else {
+                                entry.meals = { breakfast: { text: "", nutrients: { carbs: false, protein: false, fats: false } }, lunch: { text: "", nutrients: { carbs: false, protein: false, fats: false } }, dinner: { text: "", nutrients: { carbs: false, protein: false, fats: false } } };
+                            }
+                        });
+                    }
+                    if (parsed.stamps === undefined) parsed.stamps = 0;
+                    if (parsed.stampsList === undefined) parsed.stampsList = [];
+                    if (parsed.redeemedHistory === undefined) parsed.redeemedHistory = [];
+                    if (parsed.rewardItem === undefined) parsed.rewardItem = "";
+                    if (parsed.points === undefined) parsed.points = 0;
+                    if (parsed.stamps > 0 && parsed.stampsList.length === 0) {
+                        for (let i = 0; i < parsed.stamps; i++) parsed.stampsList.push({ date: "歷史", workout: "先前完成的運動項目" });
+                    }
+                    state = parsed;
+                } catch(e) { console.log("Failed to load", e); }
+            }
+        }
+
+        function showToast(text, emoji = "🍮") {
+            const toast = document.getElementById("retroToast");
+            document.getElementById("toastEmoji").textContent = emoji;
+            document.getElementById("toastMsg").textContent = text;
+            toast.classList.remove("hidden");
+            playSuccessSound();
+            setTimeout(() => toast.classList.add("hidden"), 2500);
+        }
+
+        window.onload = function() {
+            loadFromStorage();
+            const progress = document.getElementById("splashProgress");
+            let progressVal = 0;
+            const interval = setInterval(() => {
+                progressVal += Math.floor(Math.random() * 15) + 5;
+                if (progressVal >= 100) {
+                    progressVal = 100;
+                    clearInterval(interval);
+                    setTimeout(enterApp, 600);
+                }
+                progress.style.width = progressVal + "%";
+            }, 120);
+        };
+
+        function skipSplash() { playClickSound(); enterApp(); }
+
+        function enterApp() {
+            const splash = document.getElementById("splashScreen");
+            if (splash) {
+                splash.classList.add("opacity-0");
+                setTimeout(() => {
+                    splash.style.display = "none";
+                    document.getElementById("mainApp").classList.remove("hidden");
+                    initializeDashboard();
+                    initializeChart();
+                }, 500);
+            }
+        }
+
+        function initializeDashboard() {
+            document.getElementById("displayHeight").textContent = `${state.height} cm`;
+            let currentWeight = state.initialWeight;
+            let currentBodyFat = 28.0;
+            if (state.weightHistory.length > 0) {
+                state.weightHistory.sort((a,b) => new Date(a.date) - new Date(b.date));
+                const latest = state.weightHistory[state.weightHistory.length - 1];
+                currentWeight = latest.weight;
+                currentBodyFat = latest.bodyFat;
+            }
+            document.getElementById("displayWeight").textContent = `${currentWeight.toFixed(1)} kg`;
+            document.getElementById("displayBodyFat").textContent = `${currentBodyFat.toFixed(1)} %`;
+
+            const calculatedLevel = Math.floor(state.points / 300);
+            document.getElementById("levelBadge").textContent = `Lv.${calculatedLevel}`;
+            document.getElementById("currentPoints").textContent = `${state.points} ★`;
+            document.getElementById("weeklyGoalVal").textContent = state.weeklyTarget.toFixed(1);
+
+            const totalDifference = state.initialWeight - currentWeight;
+            document.getElementById("accumulatedLoss").textContent = Math.max(0, totalDifference).toFixed(1);
+
+            const targetLoss = state.initialWeight - state.targetWeight;
+            let rate = targetLoss > 0 ? Math.round((totalDifference / targetLoss) * 100) : 0;
+            rate = Math.max(0, Math.min(100, rate));
+            document.getElementById("completionRateText").textContent = `${rate}%`;
+            document.getElementById("completionProgressBar").style.width = `${rate}%`;
+
+            const todayObj = new Date();
+            const targetDateObj = new Date(state.targetDate);
+            const daysLeft = Math.ceil((targetDateObj - todayObj) / (1000 * 60 * 60 * 24));
+            const tds = document.getElementById("targetDayDiff");
+            if (daysLeft > 0) { tds.textContent = `倒數 ${daysLeft} 天`; tds.className = "text-[9px] bg-[#FFC5C5] text-[#5D4037] px-2 py-0.5 rounded-full font-bold"; }
+            else if (daysLeft === 0) { tds.textContent = `就是今天！`; tds.className = "text-[9px] bg-red-400 text-white px-2 py-0.5 rounded-full font-bold"; }
+            else { tds.textContent = `已到期`; tds.className = "text-[9px] bg-gray-400 text-white px-2 py-0.5 rounded-full font-bold"; }
+
+            if (state.avatarUrl) document.getElementById("avatarImg").src = state.avatarUrl;
+            document.getElementById("inputHeightVal").value = state.height;
+            document.getElementById("inputTargetWeight").value = state.targetWeight;
+            document.getElementById("inputTargetDate").value = state.targetDate;
+            document.getElementById("inputWeeklyTarget").value = state.weeklyTarget;
+            document.getElementById("targetRewardInput").value = state.rewardItem || "";
+
+            updateNutritionWidget();
+            renderStampBoard();
+            renderHistoryList();
+        }
+
+        function renderStampBoard() {
+            const container = document.getElementById("stampContainer");
+            container.innerHTML = "";
+            const purinSVG = `<svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 15 55 C 5 55, 10 75, 25 70" fill="#FFEB60" stroke="#5D4037" stroke-width="4"/>
+                <path d="M 85 55 C 95 55, 90 75, 75 70" fill="#FFEB60" stroke="#5D4037" stroke-width="4"/>
+                <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFEB60" stroke="#5D4037" stroke-width="5"/>
+                <path d="M 40 25 C 40 10, 60 10, 60 25 Z" fill="#503014" stroke="#5D4037" stroke-width="5"/>
+                <circle cx="38" cy="53" r="3.5" fill="#5D4037"/>
+                <circle cx="62" cy="53" r="3.5" fill="#5D4037"/>
+                <ellipse cx="50" cy="58" rx="4" ry="2.5" fill="#5D4037"/>
+                <path d="M 44 64 Q 50 68 56 64" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="50" cy="55" r="30" fill="none" stroke="#FF5A5A" stroke-width="3" stroke-dasharray="3 2" opacity="0.8"/>
+            </svg>`;
+            for (let i = 0; i < 10; i++) {
+                const box = document.createElement("div");
+                if (i < state.stampsList.length) {
+                    const s = state.stampsList[i];
+                    box.className = "w-10 h-11 border-2 border-[#5D4037] rounded-lg flex flex-col items-center justify-between p-0.5 bg-[#FFF9D0] cursor-pointer hover:scale-105 transition-transform";
+                    box.setAttribute("title", `運動: ${s.workout}`);
+                    box.innerHTML = `<div class="relative w-7 h-7">${purinSVG}<span class="absolute bottom-0 right-0 text-[7px] bg-red-500 text-white rounded-full w-2.5 h-2.5 flex items-center justify-center font-black">✓</span></div><span class="text-[7px] font-black text-[#7A4F1D] bg-[#FFC5C5] px-1 rounded w-full text-center truncate">${s.date}</span>`;
+                } else {
+                    box.className = "w-10 h-11 border-2 border-dashed border-[#5D4037]/40 rounded-lg flex items-center justify-center bg-white/50";
+                    box.innerHTML = `<span class="text-xs font-bold text-[#5D4037]/30">${i + 1}</span>`;
+                }
+                container.appendChild(box);
+            }
+            const btn = document.getElementById("redeemBtn");
+            if (state.stampsList.length >= 10) {
+                btn.disabled = false;
+                btn.className = "w-full py-2 bg-gradient-to-r from-[#FFC5C5] to-[#FCDD81] border-2 border-[#5D4037] text-xs font-black rounded-lg text-[#5D4037] shadow-[0_3px_0_#5D4037] cursor-pointer transition-all";
+            } else {
+                btn.disabled = true;
+                btn.className = "w-full py-1 bg-gray-100 text-gray-400 border-2 border-gray-300 text-xs font-bold rounded-lg cursor-not-allowed";
+            }
+        }
+
+        function showPointsExplanation() {
+            playClickSound();
+            const lvl = Math.floor(state.points / 300);
+            const rem = 300 - (state.points % 300);
+            triggerWarning(`這是你的『健康金幣』！🪙🐾\n\n目前累積: ${state.points} ★\n目前等級: Lv.${lvl}\n距離升級還差: ${rem} ★\n\n每次「登記體重」或「蓋運動印章」都會加 10 枚健康金幣！`, "什麼是健康金幣？");
+        }
+
+        let isHistoryOpen = false;
+        function toggleHistoryView() {
+            playClickSound();
+            isHistoryOpen = !isHistoryOpen;
+            const c = document.getElementById("historyContainer");
+            document.getElementById("historyToggleIcon").textContent = isHistoryOpen ? "▲" : "▼";
+            if (isHistoryOpen) { c.classList.remove("hidden"); renderHistoryList(); }
+            else c.classList.add("hidden");
+        }
+
+        function toggleHistoryWorkouts(index) {
+            playClickSound();
+            const d = document.getElementById(`history-detail-${index}`);
+            if (d) d.classList.toggle("hidden");
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById("historyContainer");
+            container.innerHTML = "";
+            if (!state.redeemedHistory || state.redeemedHistory.length === 0) {
+                container.innerHTML = `<p class="text-[9px] font-bold text-[#7A4F1D]/50 text-center py-2">目前還沒有兌換歷史紀錄唷～🐾</p>`;
+                return;
+            }
+            state.redeemedHistory.forEach((item, idx) => {
+                const div = document.createElement("div");
+                div.className = "bg-white p-2 rounded border border-[#5D4037]/30 text-[10px] space-y-1.5 shadow-sm";
+                let workoutsHtml = "";
+                if (item.workouts && item.workouts.length > 0) {
+                    workoutsHtml = item.workouts.map((w, i) => `<div class="flex justify-between py-0.5 border-b border-dashed border-[#5D4037]/10 text-[9px] text-[#7A4F1D]"><span>🐾 第${i+1}次 (${w.date}):</span><span class="font-bold">${w.workout}</span></div>`).join('');
+                } else {
+                    workoutsHtml = `<p class="text-[8px] text-gray-400">（此紀錄為早期歷史數據）</p>`;
+                }
+                div.innerHTML = `<div class="flex items-center justify-between cursor-pointer" onclick="toggleHistoryWorkouts(${idx})"><span class="font-black text-[#5D4037]">🎁 ${item.reward}</span><div class="flex items-center gap-1"><span class="text-[9px] font-bold">${item.date}</span><span class="text-[8px] bg-yellow-100 text-[#7A4F1D] px-1 rounded border border-[#5D4037]/30">明細 ▼</span></div></div><div id="history-detail-${idx}" class="hidden bg-[#FFFDF0] p-1.5 rounded border border-[#5D4037]/20 space-y-1"><p class="text-[9px] font-black text-[#5D4037] border-b border-[#5D4037]/20 pb-0.5">🐾 兌換時所累積的 10 項運動：</p>${workoutsHtml}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function saveRewardItem(val) { state.rewardItem = val; saveToStorage(); }
+
+        function addWorkoutStamp() {
+            playClickSound();
+            if (state.stampsList.length >= 10) {
+                triggerWarning("集章本已滿 10 點！快點兌換獎勵，再開啟新一輪集章吧！🐾", "卡片已滿");
+                return;
+            }
+            document.getElementById("workoutNameInput").value = "";
+            document.getElementById("workoutModal").classList.remove("hidden");
+        }
+
+        function closeWorkoutModal() { playClickSound(); document.getElementById("workoutModal").classList.add("hidden"); }
+
+        function confirmWorkoutStamp() {
+            const workout = document.getElementById("workoutNameInput").value.trim();
+            if (!workout) { triggerWarning("你真的有動嗎？好歹寫個做了什麼運動吧！😒🐾", "沒輸入運動"); return; }
+            const today = new Date();
+            const dateStr = `${String(today.getMonth()+1).padStart(2,'0')}/${String(today.getDate()).padStart(2,'0')}`;
+            state.stampsList.push({ date: dateStr, workout });
+            state.stamps = state.stampsList.length;
+            state.points += 10;
+            saveToStorage();
+            closeWorkoutModal();
+            renderStampBoard();
+            initializeDashboard();
+            playSuccessSound();
+            showToast(`蓋章成功！已累積 ${state.stamps} 點！健康金幣 +10 ★`, "🐾");
+        }
+
+        function redeemReward() {
+            playClickSound();
+            if (state.stampsList.length < 10) return;
+            const targetItem = state.rewardItem || "神祕心願";
+            const today = new Date();
+            const fullDate = `${today.getFullYear()}/${String(today.getMonth()+1).padStart(2,'0')}/${String(today.getDate()).padStart(2,'0')}`;
+            state.redeemedHistory.unshift({ reward: targetItem, date: fullDate, workouts: [...state.stampsList] });
+            state.stampsList = [];
+            state.stamps = 0;
+            saveToStorage();
+            renderStampBoard();
+            renderHistoryList();
+            playBeep(523.25, 'triangle', 0.15);
+            setTimeout(() => playBeep(659.25, 'triangle', 0.15), 100);
+            setTimeout(() => playBeep(783.99, 'triangle', 0.3), 200);
+            triggerWarning(`恭喜集滿 10 個布丁狗印章！🎉\n快去兌換你的夢幻獎勵：\n「${targetItem}」！\n布丁狗一邊吃布丁一邊為你鼓掌！🍮\n\n(可在下方歷史兌換紀錄查看明細)`, "兌換成功！");
+        }
+
+        function updateNutritionWidget() {
+            if (state.weightHistory.length === 0) {
+                document.getElementById("nutrientRecommenderBubble").innerHTML = "新增今日日記，開啟布丁狗專屬營養推薦站唷！🐾";
+                return;
+            }
+            state.weightHistory.sort((a,b) => new Date(a.date) - new Date(b.date));
+            const latestLog = state.weightHistory[state.weightHistory.length - 1];
+            let carbCount = 0, proteinCount = 0, fatCount = 0, allMealTexts = "";
+            if (latestLog.meals) {
+                ['breakfast','lunch','dinner'].forEach(m => {
+                    const meal = latestLog.meals[m];
+                    if (meal) {
+                        allMealTexts += " " + (meal.text || "");
+                        if (meal.nutrients) {
+                            if (meal.nutrients.carbs) carbCount++;
+                            if (meal.nutrients.protein) proteinCount++;
+                            if (meal.nutrients.fats) fatCount++;
+                        }
+                    }
+                });
+            }
+            const dots = (n) => { let d = ""; for (let i=0;i<3;i++) d += i<n?"🍮 ":"⚪ "; return d.trim(); };
+            document.getElementById("puddingCarbTrack").innerHTML = dots(carbCount);
+            document.getElementById("puddingProteinTrack").innerHTML = dots(proteinCount);
+            document.getElementById("puddingFatTrack").innerHTML = dots(fatCount);
+
+            let rec = "";
+            const t = allMealTexts.toLowerCase();
+            if (t.includes("麥當勞")||t.includes("mcdonald")) rec = "🙄 <b>有事嗎？</b>說要減肥還去吃麥當勞 == 是嫌肚子上的肉太少，還是想改名叫大腹婆？給我去罰站！🐾";
+            else if (t.includes("珍奶")||t.includes("珍珠")||t.includes("奶茶")||t.includes("手搖")) rec = "💥 <b>布丁狗氣炸：</b>珍珠奶茶一杯爽，肚子肥肉狂長！喝完去操場跑十圈！不要逼我咬你的拖鞋！==";
+            else if (t.includes("炸雞")||t.includes("肯德基")||t.includes("薯條")||t.includes("雞排")) rec = "🍗 <b>斜眼看你：</b>偷吃炸物很香厚？你的肚子正在哭泣你知道嗎？明天給我老實吃水煮餐！";
+            else if (t.includes("披薩")||t.includes("pizza")) rec = "🍕 <b>布丁狗無言：</b>起司拉絲很邪惡，你的意志力也很薄弱！今天吃一塊，明天你要深蹲幾下自己算！😤";
+            else if (t.includes("火鍋")||t.includes("燒肉")||t.includes("麻辣")) rec = "🍲 <b>布丁狗嘆氣：</b>吃大餐吃得很爽吼？那層油都在幫你小腹增建二樓了！快去踏步機報到！";
+            else if (t.includes("蛋糕")||t.includes("甜點")||t.includes("冰淇淋")||t.includes("巧克力")) rec = "🍦 <b>布丁狗無情吐槽：</b>甜食吃爽爽，腰圍漲滿滿！再吃下去，我要把你體重貼在冰箱門口警告大家！";
+            else {
+                const missing = [];
+                if (carbCount < 2) missing.push("碳水化合物 🌾");
+                if (proteinCount < 2) missing.push("蛋白質 🍗");
+                if (fatCount < 1) missing.push("健康油脂 🥑");
+                if (missing.length === 0) rec = "😒 <b>布丁狗：</b>哦？三大營養素都有乖乖打卡。是不是把偷吃的巧克力藏起來沒寫？最好老實交代！";
+                else if (carbCount < 2 && proteinCount < 2) rec = "🦴 <b>布丁狗：</b>不吃碳水也不吃蛋白，你是要成仙喔？等一下低血糖暈倒我可不搬你！快去吃顆<b>茶葉蛋跟地瓜</b>！";
+                else if (proteinCount < 2) rec = "🥚 <b>布丁狗：</b>蛋白質吃那麼少，肌肉要縮水成豆芽！趕快去吞兩顆<b>茶葉蛋或喝無糖豆漿</b>！";
+                else if (carbCount < 2) rec = "🌾 <b>布丁狗：</b>完全不碰碳水？皮膚等一下乾枯像老乾媽！去吃一碗<b>糙米飯或燕麥</b>！";
+                else if (fatCount < 1) rec = "🥑 <b>布丁狗：</b>一點油不吃，大便等一下卡住拉不出來別找我哭！快去抓幾顆<b>堅果</b>！";
+            }
+            document.getElementById("nutrientRecommenderBubble").innerHTML = rec;
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.avatarUrl = e.target.result;
+                    document.getElementById("avatarImg").src = state.avatarUrl;
+                    saveToStorage();
+                    showToast("更換頭貼成功！", "📸");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function switchPage(page) {
+            playClickSound();
+            const pDash = document.getElementById("pageDashboard");
+            const pCharts = document.getElementById("pageCharts");
+            const bDash = document.getElementById("navBtnDashboard");
+            const bCharts = document.getElementById("navBtnCharts");
+            if (page === 'dashboard') {
+                pDash.classList.remove("hidden"); pCharts.classList.add("hidden");
+                bDash.classList.add("bg-[#FCDD81]"); bDash.classList.remove("bg-white");
+                bCharts.classList.remove("bg-[#FCDD81]"); bCharts.classList.add("bg-white");
+                initializeDashboard();
+            } else {
+                pDash.classList.add("hidden"); pCharts.classList.remove("hidden");
+                bDash.classList.remove("bg-[#FCDD81]"); bDash.classList.add("bg-white");
+                bCharts.classList.add("bg-[#FCDD81]"); bCharts.classList.remove("bg-white");
+                setTimeout(() => { updateChartData(); updateInsights(); }, 50);
+            }
+        }
+
+        function openInputWeightModal() {
+            playClickSound();
+            document.getElementById("inputWeightModal").classList.remove("hidden");
+            const today = new Date();
+            const y = today.getFullYear(), m = String(today.getMonth()+1).padStart(2,'0'), d = String(today.getDate()).padStart(2,'0');
+            document.getElementById("inputDate").value = `${y}-${m}-${d}`;
+            const dateStr = `${y}-${m}-${d}`;
+            const existing = state.weightHistory.find(e => e.date === dateStr);
+            if (existing && existing.meals) {
+                tempMeals = {
+                    breakfast: existing.meals.breakfast ? {...existing.meals.breakfast} : { text:"", nutrients:{carbs:false,protein:false,fats:false} },
+                    lunch: existing.meals.lunch ? {...existing.meals.lunch} : { text:"", nutrients:{carbs:false,protein:false,fats:false} },
+                    dinner: existing.meals.dinner ? {...existing.meals.dinner} : { text:"", nutrients:{carbs:false,protein:false,fats:false} }
+                };
+            } else {
+                tempMeals = { breakfast:{text:"",nutrients:{carbs:false,protein:false,fats:false}}, lunch:{text:"",nutrients:{carbs:false,protein:false,fats:false}}, dinner:{text:"",nutrients:{carbs:false,protein:false,fats:false}} };
+            }
+            updateMealButtonsUI();
+            if (state.weightHistory.length > 0) {
+                const latest = state.weightHistory[state.weightHistory.length - 1];
+                document.getElementById("inputWeight").value = latest.weight.toFixed(1);
+                document.getElementById("inputBodyFat").value = latest.bodyFat.toFixed(1);
+            } else {
+                document.getElementById("inputWeight").value = state.initialWeight.toFixed(1);
+                document.getElementById("inputBodyFat").value = "28.0";
+            }
+        }
+
+        function closeInputWeightModal() { playClickSound(); document.getElementById("inputWeightModal").classList.add("hidden"); }
+
+        function openMealInput(type) {
+            playClickSound();
+            currentEditingMealType = type;
+            const names = { breakfast:"早餐", lunch:"午餐", dinner:"晚餐" };
+            const emojis = { breakfast:"🌅", lunch:"☀️", dinner:"🌙" };
+            document.getElementById("mealTitleName").textContent = names[type];
+            document.getElementById("mealTitleEmoji").textContent = emojis[type];
+            const meal = tempMeals[type];
+            document.getElementById("mealInputArea").value = meal.text;
+            currentEditingMealNutrients = {...meal.nutrients};
+            updateNutrientTagUI();
+            document.getElementById("mealModal").classList.remove("hidden");
+        }
+
+        function closeMealModal() { playClickSound(); document.getElementById("mealModal").classList.add("hidden"); }
+
+        function autoDetectNutrients(text) {
+            if (!text) { currentEditingMealNutrients = {carbs:false,protein:false,fats:false}; updateNutrientTagUI(); return; }
+            const carbKw = ['飯','麵','麥','地瓜','薯','芋','南瓜','糙米','糖','粥','餅','蛋糕','果','吐司','麵包','饅頭','餃','甜甜圈','燕麥','壽司','米','珍珠','御飯糰'];
+            const protKw = ['蛋','肉','魚','蝦','豆腐','豆漿','豆干','奶','優格','海鮮','蛤','蟹','雞胸','排骨','牛肉','豬肉','雞肉','鮭魚','鮪魚','牛排','毛豆','起司'];
+            const fatKw  = ['油','酪梨','堅果','起司','芝麻','花生','奶油','沙拉醬','炒','炸','煎','烤鴨','五花','培根','肥肉','腰果','核桃','杏仁','開心果','蛋黃','薯條'];
+            currentEditingMealNutrients.carbs = carbKw.some(k => text.includes(k));
+            currentEditingMealNutrients.protein = protKw.some(k => text.includes(k));
+            currentEditingMealNutrients.fats = fatKw.some(k => text.includes(k));
+            updateNutrientTagUI();
+        }
+
+        function toggleNutrientTag(type) {
+            playClickSound();
+            currentEditingMealNutrients[type] = !currentEditingMealNutrients[type];
+            updateNutrientTagUI();
+        }
+
+        function updateNutrientTagUI() {
+            const colors = { carbs:'bg-[#FCDD81]', protein:'bg-[#FFC5C5]', fats:'bg-[#CBE7C5]' };
+            ['carbs','protein','fats'].forEach(t => {
+                const btn = document.getElementById(`tag${t.charAt(0).toUpperCase()+t.slice(1)}`);
+                btn.className = currentEditingMealNutrients[t]
+                    ? `py-1.5 px-1 rounded-lg retro-border text-[10px] font-black ${colors[t]} text-[#5D4037] scale-105 transition-transform`
+                    : `py-1.5 px-1 rounded-lg retro-border text-[10px] font-bold bg-white text-[#5D4037]`;
+            });
+        }
+
+        function saveMealDetail() {
+            const text = document.getElementById("mealInputArea").value.trim();
+            if (currentEditingMealType) tempMeals[currentEditingMealType] = { text, nutrients: {...currentEditingMealNutrients} };
+            updateMealButtonsUI();
+            closeMealModal();
+            playSuccessSound();
+        }
+
+        function updateMealButtonsUI() {
+            const labels = { breakfast:"🌅 早餐", lunch:"☀️ 午餐", dinner:"🌙 晚餐" };
+            ['breakfast','lunch','dinner'].forEach(t => {
+                const btn = document.getElementById(`btnMeal${t.charAt(0).toUpperCase()+t.slice(1)}`);
+                if (tempMeals[t] && tempMeals[t].text.length > 0) {
+                    btn.classList.remove("bg-white"); btn.classList.add("bg-[#FFC5C5]");
+                    btn.innerHTML = `${labels[t]} ✔`;
+                } else {
+                    btn.classList.remove("bg-[#FFC5C5]"); btn.classList.add("bg-white");
+                    btn.innerHTML = labels[t];
+                }
+            });
+        }
+
+        function saveTodayData() {
+            const dateStr = document.getElementById("inputDate").value;
+            const wVal = parseFloat(document.getElementById("inputWeight").value);
+            const bfVal = parseFloat(document.getElementById("inputBodyFat").value);
+            if (!dateStr || isNaN(wVal) || isNaN(bfVal)) { triggerWarning("請填寫正確的日期、體重與體脂肪！🐾", "輸入錯誤"); return; }
+            const index = state.weightHistory.findIndex(e => e.date === dateStr);
+            const newEntry = { date: dateStr, weight: wVal, bodyFat: bfVal, meals: { breakfast:{...tempMeals.breakfast}, lunch:{...tempMeals.lunch}, dinner:{...tempMeals.dinner} } };
+            if (index !== -1) state.weightHistory[index] = newEntry;
+            else state.weightHistory.push(newEntry);
+            state.points += 10;
+            saveToStorage();
+            closeInputWeightModal();
+            initializeDashboard();
+            showToast("成功記錄今日數據！ 健康金幣 +10 ★", "🍮");
+        }
+
+        function openTargetWeightModal() { playClickSound(); document.getElementById("targetWeightModal").classList.remove("hidden"); }
+        function closeTargetWeightModal() { playClickSound(); document.getElementById("targetWeightModal").classList.add("hidden"); }
+
+        function saveTargetSettings() {
+            const h = parseFloat(document.getElementById("inputHeightVal").value);
+            const tw = parseFloat(document.getElementById("inputTargetWeight").value);
+            const td = document.getElementById("inputTargetDate").value;
+            const wt = parseFloat(document.getElementById("inputWeeklyTarget").value);
+            if (isNaN(h)||isNaN(tw)||!td||isNaN(wt)) { triggerWarning("請填寫完整的目標設定！🐾","輸入錯誤"); return; }
+            state.height = h; state.targetWeight = tw; state.targetDate = td; state.weeklyTarget = wt;
+            if (state.weightHistory.length > 0) {
+                state.weightHistory.sort((a,b) => new Date(a.date)-new Date(b.date));
+                state.initialWeight = state.weightHistory[0].weight;
+            }
+            saveToStorage();
+            closeTargetWeightModal();
+            initializeDashboard();
+            showToast("目標減肥計畫修改完成！", "🎯");
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('weightHistoryChart').getContext('2d');
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [
+                    { label:'體重 (kg)', yAxisID:'yWeight', data:[], borderColor:'#7A4F1D', backgroundColor:'rgba(122,79,29,0.1)', borderWidth:4, pointBackgroundColor:'#FCDD81', pointBorderColor:'#5D4037', pointRadius:6, pointHoverRadius:8, tension:0.3 },
+                    { label:'體脂 (%)', yAxisID:'yBodyFat', data:[], borderColor:'#FFC5C5', backgroundColor:'transparent', borderWidth:3, borderDash:[5,5], pointBackgroundColor:'#FF8B8B', pointBorderColor:'#5D4037', pointRadius:5, pointHoverRadius:7, tension:0.3 }
+                ]},
+                options: {
+                    responsive:true, maintainAspectRatio:false,
+                    plugins: {
+                        legend: { labels: { font: { family:'M PLUS Rounded 1c', size:11, weight:'bold' }, color:'#5D4037' } },
+                        tooltip: { callbacks: { footer: (items) => {
+                            const entry = getFilteredHistory()[items[0].dataIndex];
+                            if (!entry || !entry.meals) return '';
+                            let s = "";
+                            if (entry.meals.breakfast?.text) s += `早:${entry.meals.breakfast.text}\n`;
+                            if (entry.meals.lunch?.text) s += `午:${entry.meals.lunch.text}\n`;
+                            if (entry.meals.dinner?.text) s += `晚:${entry.meals.dinner.text}`;
+                            return s ? `飲食記錄:\n${s}` : '';
+                        }}}
+                    },
+                    scales: {
+                        x: { grid:{color:'rgba(93,64,55,0.1)'}, ticks:{font:{family:'Fredoka',size:10,weight:'bold'},color:'#5D4037'} },
+                        yWeight: { type:'linear', position:'left', grid:{color:'rgba(93,64,55,0.1)'}, ticks:{font:{family:'Fredoka',size:10},color:'#5D4037'}, title:{display:true,text:'體重 (kg)',font:{family:'M PLUS Rounded 1c',size:10,weight:'bold'},color:'#7A4F1D'} },
+                        yBodyFat: { type:'linear', position:'right', grid:{drawOnChartArea:false}, ticks:{font:{family:'Fredoka',size:10},color:'#5D4037'}, title:{display:true,text:'體脂 (%)',font:{family:'M PLUS Rounded 1c',size:10,weight:'bold'},color:'#FF8B8B'} }
+                    }
+                }
+            });
+        }
+
+        function getFilteredHistory() {
+            const sorted = [...state.weightHistory].sort((a,b) => new Date(a.date)-new Date(b.date));
+            if (currentChartRange==='day') return sorted.slice(-5);
+            if (currentChartRange==='week') return sorted.slice(-10);
+            return sorted.slice(-30);
+        }
+
+        function setChartRange(range) {
+            playClickSound();
+            currentChartRange = range;
+            ['day','week','month'].forEach(r => {
+                const btn = document.getElementById(`btnRange${r.charAt(0).toUpperCase()+r.slice(1)}`);
+                btn.classList.toggle('bg-[#FCDD81]', r===range);
+                btn.classList.toggle('bg-white', r!==range);
+            });
+            updateChartData();
+        }
+
+        function updateChartData() {
+            if (!trendChart) return;
+            const filtered = getFilteredHistory();
+            trendChart.data.labels = filtered.map(i => { const p=i.date.split('-'); return p.length===3?`${p[1]}/${p[2]}`:i.date; });
+            trendChart.data.datasets[0].data = filtered.map(i => i.weight);
+            trendChart.data.datasets[1].data = filtered.map(i => i.bodyFat);
+            trendChart.update();
+        }
+
+        function updateInsights() {
+            const el = document.getElementById("insightText");
+            if (state.weightHistory.length < 2) { el.textContent = "多新增幾次體重數據，布丁狗就能生成趨勢分析！🐾"; return; }
+            const sorted = getFilteredHistory();
+            const diff = sorted[sorted.length-1].weight - sorted[sorted.length-2].weight;
+            if (diff < 0) el.textContent = `太厲害了！體重減輕了 ${Math.abs(diff).toFixed(1)} kg！布丁狗在草地上轉圈圈為你慶祝！🍮✨`;
+            else if (diff > 0) el.textContent = `體重回彈 ${diff.toFixed(1)} kg，沒關係～波動正常！是不是昨晚多吃了幾口？今天多散步幾分鐘吧！🐾`;
+            else el.textContent = `體重穩如布丁！繼續穩打穩紮，期待下次突破新低！🌻`;
+        }
+    </script>
+</body>
+</html>
